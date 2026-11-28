@@ -1,3 +1,4 @@
+const { randomUUID } = require('node:crypto')
 const { ApolloServer } = require('@apollo/server')
 const { startStandaloneServer } = require('@apollo/server/standalone')
 
@@ -101,6 +102,15 @@ const typeDefs = /* GraphQL */ `
     allBooks(author: String, genre: String): [Book!]!
     allAuthors: [Author!]!
   }
+
+  type Mutation {
+    addBook(
+      title: String!
+      author: String!
+      published: Int!
+      genres: [String!]!
+    ): Book!
+  }
 `
 
 const resolvers = {
@@ -121,6 +131,21 @@ const resolvers = {
   },
   Author: {
     bookCount: (root) => books.filter((b) => b.author === root.name).length,
+  },
+  Mutation: {
+    addBook: (_root, args) => {
+      if (!authors.some((a) => a.name === args.author)) {
+        authors = authors.concat({
+          name: args.author,
+          id: randomUUID(),
+          born: null,
+        })
+      }
+
+      const book = { ...args, id: randomUUID() }
+      books = books.concat(book)
+      return book
+    },
   },
 }
 
