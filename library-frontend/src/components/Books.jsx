@@ -4,20 +4,24 @@ import { ALL_BOOKS } from '../queries'
 
 const Books = (props) => {
   const [selectedGenre, setSelectedGenre] = useState(null)
-  const result = useQuery(ALL_BOOKS)
+  const allBooksResult = useQuery(ALL_BOOKS)
+  const filteredBooksResult = useQuery(ALL_BOOKS, {
+    variables: { genre: selectedGenre },
+    skip: !selectedGenre,
+  })
 
   if (!props.show) {
     return null
   }
 
-  if (result.loading) {
+  if (allBooksResult.loading || filteredBooksResult.loading) {
     return <div>loading...</div>
   }
 
-  const allBooks = result.data?.allBooks ?? []
+  const allBooks = allBooksResult.data?.allBooks ?? []
   const genres = [...new Set(allBooks.flatMap((b) => b.genres))]
   const books = selectedGenre
-    ? allBooks.filter((b) => b.genres.includes(selectedGenre))
+    ? filteredBooksResult.data?.allBooks ?? []
     : allBooks
 
   return (

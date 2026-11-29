@@ -3,7 +3,11 @@ import { ALL_BOOKS, ME } from '../queries'
 
 const Recommendations = ({ show, token }) => {
   const meResult = useQuery(ME, { skip: !token })
-  const booksResult = useQuery(ALL_BOOKS, { skip: !token })
+  const favoriteGenre = meResult.data?.me?.favoriteGenre
+  const booksResult = useQuery(ALL_BOOKS, {
+    variables: { genre: favoriteGenre },
+    skip: !token || !favoriteGenre,
+  })
 
   if (!show) {
     return null
@@ -13,11 +17,7 @@ const Recommendations = ({ show, token }) => {
     return <div>loading...</div>
   }
 
-  const favoriteGenre = meResult.data?.me?.favoriteGenre
-  const allBooks = booksResult.data?.allBooks ?? []
-  const books = favoriteGenre
-    ? allBooks.filter((b) => b.genres.includes(favoriteGenre))
-    : []
+  const books = booksResult.data?.allBooks ?? []
 
   return (
     <div>
