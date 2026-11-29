@@ -27,11 +27,14 @@ const Authors = (props) => {
       return
     }
 
-    await changeBirthYear({
-      variables: { name: selectedName, setBornTo: Number(born) },
-    })
-
-    setBorn('')
+    try {
+      await changeBirthYear({
+        variables: { name: selectedName, setBornTo: Number(born) },
+      })
+      setBorn('')
+    } catch (error) {
+      props.setError?.(error.message)
+    }
   }
 
   return (
@@ -54,33 +57,37 @@ const Authors = (props) => {
         </tbody>
       </table>
 
-      <h3>Set birthyear</h3>
-      <form onSubmit={submit}>
-        <div>
-          <select
-            name="name"
-            value={selectedName}
-            onChange={({ target }) => setName(target.value)}
-          >
-            {authors.map((a) => (
-              <option key={a.id} value={a.name}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label>
-            born
-            <input
-              type="number"
-              value={born}
-              onChange={({ target }) => setBorn(target.value)}
-            />
-          </label>
-        </div>
-        <button type="submit">update author</button>
-      </form>
+      {props.canEdit && (
+        <>
+          <h3>Set birthyear</h3>
+          <form onSubmit={submit}>
+            <div>
+              <select
+                name="name"
+                value={selectedName}
+                onChange={({ target }) => setName(target.value)}
+              >
+                {authors.map((a) => (
+                  <option key={a.id} value={a.name}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label>
+                born
+                <input
+                  type="number"
+                  value={born}
+                  onChange={({ target }) => setBorn(target.value)}
+                />
+              </label>
+            </div>
+            <button type="submit">update author</button>
+          </form>
+        </>
+      )}
     </div>
   )
 }

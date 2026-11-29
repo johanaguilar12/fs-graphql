@@ -20,20 +20,24 @@ const NewBook = (props) => {
   const submit = async (event) => {
     event.preventDefault()
 
-    await createBook({
-      variables: {
-        title,
-        author,
-        published: Number(published),
-        genres,
-      },
-    })
+    try {
+      await createBook({
+        variables: {
+          title,
+          author,
+          published: Number(published),
+          genres,
+        },
+      })
 
-    setTitle('')
-    setPublished('')
-    setAuthor('')
-    setGenres([])
-    setGenre('')
+      setTitle('')
+      setPublished('')
+      setAuthor('')
+      setGenres([])
+      setGenre('')
+    } catch (error) {
+      props.setError?.(error.message)
+    }
   }
 
   const addGenre = () => {
