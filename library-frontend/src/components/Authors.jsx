@@ -19,18 +19,18 @@ const Authors = (props) => {
   }
 
   const authors = result.data?.allAuthors ?? []
+  const selectedName = name || authors[0]?.name || ''
 
   const submit = async (event) => {
     event.preventDefault()
-    if (!name || !born) {
+    if (!selectedName || !born) {
       return
     }
 
     await changeBirthYear({
-      variables: { name, setBornTo: Number(born) },
+      variables: { name: selectedName, setBornTo: Number(born) },
     })
 
-    setName('')
     setBorn('')
   }
 
@@ -57,13 +57,17 @@ const Authors = (props) => {
       <h3>Set birthyear</h3>
       <form onSubmit={submit}>
         <div>
-          <label>
-            name
-            <input
-              value={name}
-              onChange={({ target }) => setName(target.value)}
-            />
-          </label>
+          <select
+            name="name"
+            value={selectedName}
+            onChange={({ target }) => setName(target.value)}
+          >
+            {authors.map((a) => (
+              <option key={a.id} value={a.name}>
+                {a.name}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label>
