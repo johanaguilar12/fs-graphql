@@ -4,6 +4,7 @@ import Authors from './components/Authors'
 import Books from './components/Books'
 import NewBook from './components/NewBook'
 import LoginForm from './components/LoginForm'
+import Recommendations from './components/Recommendations'
 import Notify from './components/Notify'
 
 const App = () => {
@@ -38,6 +39,7 @@ const App = () => {
         {token ? (
           <>
             <button onClick={() => setPage('add')}>add book</button>
+            <button onClick={() => setPage('recommend')}>recommend</button>
             <button onClick={onLogout}>logout</button>
           </>
         ) : (
@@ -54,6 +56,11 @@ const App = () => {
       <Books show={page === 'books'} />
 
       <NewBook show={page === 'add' && Boolean(token)} setError={notify} />
+
+      <Recommendations
+        show={page === 'recommend' && Boolean(token)}
+        token={token}
+      />
 
       <LoginForm
         show={page === 'login'}
