@@ -5,7 +5,23 @@ const resolvers = {
   Query: {
     bookCount: async () => Book.collection.countDocuments(),
     authorCount: async () => Author.collection.countDocuments(),
-    allBooks: async () => Book.find({}).populate('author'),
+    allBooks: async (_root, args) => {
+      const filter = {}
+
+      if (args.author) {
+        const author = await Author.findOne({ name: args.author })
+        if (!author) {
+          return []
+        }
+        filter.author = author._id
+      }
+
+      if (args.genre) {
+        filter.genres = args.genre
+      }
+
+      return Book.find(filter).populate('author')
+    },
     allAuthors: async () => Author.find({}),
   },
   Author: {
@@ -30,7 +46,15 @@ const resolvers = {
       await book.save()
       return book.populate('author')
     },
-    editAuthor: async () => null,
+    editAuthor: async (_root, args) => {
+      const author = await Author.findOne({ name: args.name })
+      if (!author) {
+        return null
+      }
+
+      author.born = args.setBornTo
+      return author.save()
+    },
   },
 }
 
